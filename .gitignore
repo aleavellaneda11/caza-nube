@@ -1,0 +1,7 @@
+node_modules/
+meta/
+perfil*/
+.home/
+*.pem.priv
+res.json
+k.txt
