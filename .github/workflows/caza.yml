@@ -1,0 +1,33 @@
+name: Caza en la nube
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: caza
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --silent
+      - name: Buscar
+        run: |
+          export CHROME="$(node -e "import('puppeteer').then(p=>console.log(p.default.executablePath()))")"
+          export CUPO="$PWD/cupo.mjs" BACKOFF_CORTO=1 PAUSA_S=40 TOPE_HORA=40
+          python3 nube_job.py ${{ matrix.parte }} 4 2.8
+      - name: Guardar (encriptado)
+        if: always()
+        run: |
+          git config user.name "caza-bot"; git config user.email "caza-bot@users.noreply.github.com"
+          git add resultados
+          git commit -qm "Caza parte ${{ matrix.parte }} $(date -u +%F_%H)" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep $((RANDOM % 20 + 5)); done
