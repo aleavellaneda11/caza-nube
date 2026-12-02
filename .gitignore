@@ -5,3 +5,5 @@ perfil*/
 *.pem.priv
 res.json
 k.txt
+__pycache__/
+package-lock.json
